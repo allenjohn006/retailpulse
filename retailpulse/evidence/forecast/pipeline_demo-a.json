@@ -1,9 +1,9 @@
 {
   "tenantId": "demo-a",
-  "runId": "882f19b5a0c5",
+  "runId": "fe3ecc013600",
   "asOf": "2026-07-21",
-  "createdAt": "2026-12-07 19:43:09.654800",
-  "seconds": 38.7,
+  "createdAt": "2026-12-07 19:56:49.411018",
+  "seconds": 27.8,
   "simulated": true,
   "series": 561,
   "recommendations": 34,
