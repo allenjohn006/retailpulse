@@ -36,6 +36,23 @@ docker compose -f retailpulse/infra/docker-compose.yml --env-file retailpulse/in
 # web: http://localhost:8080   (register a shop and upload your own files)
 ```
 Local development (what was used to build it): MongoDB 7 container (replica set), `node retailpulse/backend/src/server.js`, `npm run dev` in `retailpulse/frontend`, `python retailpulse/engine/worker.py`, Hadoop via `retailpulse/infra/stack.sh`.
+
+Local development on Windows (PowerShell, with local MongoDB running on `127.0.0.1:27017`):
+```powershell
+# 1. Backend API (http://localhost:4000)
+cd retailpulse/backend
+$env:MONGO_URI = "mongodb://127.0.0.1:27017/"
+node src/server.js
+
+# 2. Python ML worker (new terminal)
+cd retailpulse
+$env:MONGO_URI = "mongodb://127.0.0.1:27017/"
+.\.venv\Scripts\python.exe -u engine\worker.py
+
+# 3. Frontend dev server (new terminal -> http://localhost:5173)
+cd retailpulse/frontend
+npm run dev
+```
 Demo shops (simulated; need `data/` regenerated, see below): `owner@demo-a.retailpulse.test` / `owner@demo-b.retailpulse.test`, password `Demo@1234` (local demo only).
 
 ## Reproduce the data pipeline

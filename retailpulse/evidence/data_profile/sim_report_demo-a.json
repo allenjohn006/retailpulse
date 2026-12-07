@@ -17,6 +17,7 @@
   "products": 600,
   "currency": "INR",
   "usd_to_inr_assumption": 33.0,
+  "catalog": "amazon_meta",
   "family_reconciliation_ok": {
     "demo-a-S1": {
       "GROCERY I": true,
@@ -54,5 +55,5 @@
   },
   "sales_rows_visible": 228968,
   "sales_rows_future": 9196,
-  "runtime_s": 39.2
+  "runtime_s": 18.6
 }

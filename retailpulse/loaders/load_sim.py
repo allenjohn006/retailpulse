@@ -12,7 +12,7 @@ D.tenants.replace_one({"_id": t}, dict(_id=t, name=cfg["name"], kind=cfg["kind"]
 D.stores.delete_many({"tenantId": t})
 D.stores.insert_many([dict(_id=f"{t}-S{i+1}", storeId=f"{t}-S{i+1}", tenantId=t, name=f"{cfg['name']}" + ("" if cfg["stores"] == 1 else f" - Branch {i+1}"), simulated=True) for i in range(cfg["stores"])])
 def jl(name):
-    for l in open(src / f"{name}.jsonl"): yield json.loads(l)
+    for l in open(src / f"{name}.jsonl", encoding="utf-8"): yield json.loads(l)
 counts = {}
 counts["products"] = bulk(D.products, jl("products")); counts["suppliers"] = bulk(D.suppliers, jl("suppliers"))
 counts["batches"] = bulk(D.batches, jl("batches")); counts["purchase_orders"] = bulk(D.purchase_orders, jl("purchase_orders"))

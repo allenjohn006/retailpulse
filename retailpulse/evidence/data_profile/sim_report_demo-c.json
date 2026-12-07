@@ -14,7 +14,7 @@
   ],
   "visible_through": "2026-07-21",
   "hidden_future_days": 28,
-  "products": 1092,
+  "products": 1116,
   "currency": "INR",
   "usd_to_inr_assumption": null,
   "catalog": "bigbasket",
@@ -28,6 +28,7 @@
       "FROZEN FOODS": true,
       "PRODUCE": true,
       "MEATS": true,
+      "POULTRY": true,
       "SEAFOOD": true,
       "EGGS": true,
       "DELI": true,
@@ -41,19 +42,19 @@
   "per_store": {
     "demo-c-S1": {
       "real_store_nbr": 31,
-      "visible_batches": 90907,
+      "visible_batches": 94193,
       "scale": 0.1592,
-      "mean_daily_units": 1977.4204081632654,
-      "sku_days_stockout_share": 0.05799953811808781,
-      "lost_units_share": 0.05404278507558802,
-      "pos": 3256,
-      "batches": 90907,
-      "expiry_writeoff_units": 63451,
-      "shrink_events": 930,
+      "mean_daily_units": 1999.7687074829932,
+      "sku_days_stockout_share": 0.056862968736139094,
+      "lost_units_share": 0.04351795785907209,
+      "pos": 3257,
+      "batches": 94193,
+      "expiry_writeoff_units": 68342,
+      "shrink_events": 916,
       "closed_days": 4
     }
   },
-  "sales_rows_visible": 374059,
-  "sales_rows_future": 15416,
-  "runtime_s": 40.5
+  "sales_rows_visible": 378576,
+  "sales_rows_future": 15194,
+  "runtime_s": 28.8
 }

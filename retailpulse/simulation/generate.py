@@ -12,7 +12,7 @@ usage: python simulation/generate.py demo-a|demo-b [--seed 42]
 import argparse, collections, datetime as dt, json, math, pathlib, sys, time
 import numpy as np, pandas as pd
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-from catalog import FAMILIES, FAMILIES_BB, SUPPLIERS, build_catalog, build_catalog_bigbasket
+from catalog import FAMILIES, FAMILIES_BB, SUPPLIERS, build_catalog, build_catalog_bigbasket, build_catalog_from_templates
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 RAW = ROOT / "data/raw"
@@ -206,9 +206,10 @@ def main():
     dates = pd.date_range(START, END)
     nfam = {f: max(2, int(round(v[4] * cfg["sku_factor"]))) for f, v in fams.items()}
     if cfg.get("catalog") == "bigbasket":
-        prods = build_catalog_bigbasket(RAW / "external/bigbasket-entire-product-list-28k-datapoints/BigBasket Products.csv", nfam, a.seed + cfg["seed_off"], a.tenant)
+        bb = RAW / "external/bigbasket-entire-product-list-28k-datapoints/BigBasket Products.csv"; prods = build_catalog_bigbasket(bb, nfam, a.seed + cfg["seed_off"], a.tenant) if bb.exists() else build_catalog_from_templates(fams, nfam, a.seed + cfg["seed_off"], a.tenant)
     else:
-        prods = build_catalog(RAW / "amazon2023/meta_Grocery_and_Gourmet_Food.jsonl", nfam, a.seed + cfg["seed_off"], a.tenant)
+        amz = RAW / "amazon2023/meta_Grocery_and_Gourmet_Food.jsonl"; cached = ROOT / "hadoop/streaming/products_all.jsonl"
+        prods = build_catalog(amz, nfam, a.seed + cfg["seed_off"], a.tenant) if amz.exists() else ([d for d in (json.loads(l) for l in open(cached, encoding="utf-8")) if d.get("tenantId") == a.tenant] if cached.exists() else []) or build_catalog_from_templates(fams, nfam, a.seed + cfg["seed_off"], a.tenant)
     print(f"[{a.tenant}] stores={stores} products={len(prods)} ({time.time()-t0:.0f}s)")
     pv = tr.pivot_table(index=["store_nbr", "date"], columns="family", values="sales", aggfunc="sum")
     sales_rows, future_rows, truth_rows = [], [], []
@@ -272,7 +273,7 @@ def main():
     # --- JSONL documents
     sup_docs = [dict(tenantId=a.tenant, supplierKey=k, name=v[0], leadTimeDays=v[1], reviewPeriodDays=v[2], simulated=True) for k, v in SUPPLIERS.items()]
     def dump(name, rows):
-        with open(out / f"{name}.jsonl", "w") as f:
+        with open(out / f"{name}.jsonl", "w", encoding="utf-8") as f:
             for r in rows: f.write(json.dumps(r, default=str) + "\n")
     dump("products", prods); dump("suppliers", sup_docs)
     for b in all_receipts:

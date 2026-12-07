@@ -164,6 +164,42 @@ def bb_family(cat, sub):
     return BB_MAP.get((cat, None))
 
 
+def build_catalog_from_templates(fams, n_by_family, seed, tenant_id):
+    """Fallback catalog builder when raw Amazon/BigBasket files are absent."""
+    rng = random.Random(seed)
+    extra = {
+        "GROCERY I": (["Basmati Rice", "Toor Dal", "Wheat Atta", "Sunflower Oil", "Iodised Salt", "Sugar", "Turmeric Powder", "Red Chilli Powder", "Mustard Seeds", "Poha"], ["500 g", "1 kg", "5 kg"], (30, 550)),
+        "GROCERY II": (["Marie Biscuits", "Cream Crackers", "Salted Peanuts", "Masala Chips", "Namkeen Mixture", "Rusk Toast", "Chocolate Wafer", "Fruit Jam"], ["100 g", "200 g", "400 g"], (15, 220)),
+        "BEVERAGES": (["Assam Tea", "Filter Coffee", "Mango Juice", "Cola Soft Drink", "Lemonade", "Green Tea", "Coconut Water", "Mineral Water"], ["250 ml", "500 ml", "1 L"], (20, 320)),
+        "BREAD/BAKERY": (["Whole Wheat Bread", "Milk Bread", "Burger Buns", "Pav Pack", "Butter Croissant", "Fruit Cake"], ["200 g", "400 g"], (25, 160)),
+        "DAIRY": (["Toned Milk", "Full Cream Milk", "Fresh Curd", "Salted Butter", "Buttermilk", "Lassi"], ["200 ml", "500 ml", "1 L"], (20, 260)),
+        "FROZEN FOODS": (["Frozen Green Peas", "Sweet Corn", "Veg Nuggets", "French Fries", "Vanilla Ice Cream", "Malai Kulfi"], ["250 g", "500 g", "1 kg"], (60, 340)),
+        "BABY CARE": (["Baby Diapers", "Baby Lotion", "Baby Soap", "Baby Wipes", "Infant Cereal"], ["100 g", "200 ml", "24 pcs"], (80, 650)),
+    }
+    products, seq = [], 0
+    for fam, (margin, shelf, policy, pack, _n, sup) in fams.items():
+        n = n_by_family.get(fam, 0)
+        names, sizes, (lo, hi) = TEMPLATES.get(fam) or extra[fam]
+        combos = [(nm, sz) for nm in names for sz in sizes]
+        rng.shuffle(combos)
+        for k in range(n):
+            nm, sz = combos[k % len(combos)]
+            brand = rng.choice(BRANDS)
+            dup = f" #{k // len(combos) + 1}" if k >= len(combos) else ""
+            title = f"{brand} {nm} {sz}{dup}"
+            seq += 1
+            mrp = round(math.exp(rng.uniform(math.log(lo), math.log(hi))))
+            m = min(0.5, max(0.03, rng.gauss(margin, 0.03)))
+            products.append(dict(
+                sku=f"SKU-{seq:05d}", name=title, brand=brand, family=fam, subcategory="",
+                barcode=ean13(rng), mrpPaise=mrp * 100, costPaise=int(round(mrp * 100 * (1 - m))),
+                packSize=pack, shelfLifeDays=shelf, trackingPolicy=policy, supplierKey=sup,
+                catalog_source="template", source_asin=None, price_imputed=True,
+                simulated=True, tenantId=tenant_id, active=True,
+            ))
+    return products
+
+
 def build_catalog_bigbasket(csv_path, n_by_family, seed, tenant_id):
     import pandas as pd
     rng = random.Random(seed); nrng = np.random.default_rng(seed)
